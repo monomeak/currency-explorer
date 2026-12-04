@@ -186,10 +186,10 @@ export function Converter() {
                 <div className="rounded-xl bg-slate-50 p-4 dark:bg-slate-800">
                   <p className="text-sm font-semibold">Sell USD</p>
                   <p className="mt-2 text-lg font-semibold tabular-nums">
-                    {formatRate(estimate.sellRate)} KHR per USD
+                    1 USD → {formatRate(estimate.sellRate)} KHR
                   </p>
                   <p className="mt-1 text-sm">
-                    Receive{" "}
+                    {valid ? formatAmount(numeric, "USD") : "USD amount"} →{" "}
                     {valid
                       ? formatAmount(numeric * estimate.sellRate, "KHR")
                       : "—"}
@@ -198,13 +198,13 @@ export function Converter() {
                 <div className="rounded-xl bg-slate-50 p-4 dark:bg-slate-800">
                   <p className="text-sm font-semibold">Buy USD</p>
                   <p className="mt-2 text-lg font-semibold tabular-nums">
-                    {formatRate(estimate.buyRate)} KHR per USD
+                    {formatRate(estimate.buyRate)} KHR → 1 USD
                   </p>
                   <p className="mt-1 text-sm">
-                    Pay{" "}
                     {valid
                       ? formatAmount(numeric * estimate.buyRate, "KHR")
-                      : "—"}
+                      : "KHR amount"}{" "}
+                    → {valid ? formatAmount(numeric, "USD") : "—"}
                   </p>
                 </div>
               </div>
