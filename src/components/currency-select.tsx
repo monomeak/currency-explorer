@@ -1,5 +1,14 @@
 "use client";
+
 import type { Currency } from "@/lib/api-client";
+import {
+  Combobox,
+  ComboboxContent,
+  ComboboxEmpty,
+  ComboboxInput,
+  ComboboxItem,
+  ComboboxList,
+} from "@/components/ui/combobox";
 
 export function CurrencySelect({
   id,
@@ -14,8 +23,8 @@ export function CurrencySelect({
   onChange: (code: string) => void;
   currencies: Currency[];
 }) {
-  const current = currencies.find((item) => item.code === value);
-  const display = current ? `${current.code} — ${current.name}` : value;
+  const items = currencies.map(({ code, name }) => `${code} — ${name}`);
+  const selected = items.find((item) => item.startsWith(`${value} —`)) ?? null;
   return (
     <div className="space-y-2">
       <label
@@ -24,33 +33,30 @@ export function CurrencySelect({
       >
         {label}
       </label>
-      <input
-        key={value + display}
-        id={id}
-        list={`${id}-options`}
-        defaultValue={display}
-        autoComplete="off"
-        onFocus={(event) => event.currentTarget.select()}
-        onChange={(event) => {
-          const text = event.target.value.trim().toUpperCase();
-          const match = currencies.find(
-            (item) =>
-              text === item.code ||
-              text === `${item.code} — ${item.name}`.toUpperCase(),
-          );
-          if (match) onChange(match.code);
+      <Combobox
+        items={items}
+        value={selected}
+        onValueChange={(item) => {
+          if (typeof item === "string") onChange(item.slice(0, 3));
         }}
-        onBlur={(event) => {
-          event.currentTarget.value = display;
-        }}
-        placeholder="Search code or name"
-        className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm outline-none focus:border-teal-600 dark:border-slate-700 dark:bg-slate-900"
-      />
-      <datalist id={`${id}-options`}>
-        {currencies.map(({ code, name }) => (
-          <option key={code} value={`${code} — ${name}`} />
-        ))}
-      </datalist>
+      >
+        <ComboboxInput
+          id={id}
+          placeholder="Search code or name"
+          className="w-full"
+          aria-label={label}
+        />
+        <ComboboxContent>
+          <ComboboxEmpty>No currencies found.</ComboboxEmpty>
+          <ComboboxList>
+            {(item) => (
+              <ComboboxItem key={item} value={item}>
+                {item}
+              </ComboboxItem>
+            )}
+          </ComboboxList>
+        </ComboboxContent>
+      </Combobox>
     </div>
   );
 }
