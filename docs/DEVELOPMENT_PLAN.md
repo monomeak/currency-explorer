@@ -17,7 +17,9 @@ CE-002 verification (2026-12-04): `pnpm lint`, `pnpm typecheck`, and `pnpm build
 
 ## Phase 2 — data layer
 
-- [ ] CE-003 Implement server-only ExchangeRate-API adapter with Zod validation, timeout, and caching. Depends on CE-001. Acceptance: normalized latest rates and typed failures. Verify: mocked provider tests, optional live smoke check. Commit: `feat: add latest rate provider`.
+- [x] CE-003 Implement server-only ExchangeRate-API adapter with Zod validation, timeout, and caching. Depends on CE-001. Acceptance: normalized latest rates and typed failures. Verify: mocked provider tests, optional live smoke check. Commit: `feat: add latest rate provider`.
+
+CE-003 verification (2026-12-04): 7 mocked adapter tests, lint, typecheck, and production build passed. A live provider smoke check remains optional. The overview styling and font were refreshed in this milestone at the developer's request.
 - [ ] CE-004 Implement `/api/rates` and `/api/currencies`. Depends on CE-003. Acceptance: validated parameters, stable JSON and error statuses, support-aware metadata. Verify: route tests and HTTP requests. Commit: `feat: expose latest rates API`.
 - [ ] CE-005 Implement Frankfurter v2 adapter and historical route. Depends on CE-001 and CE-004. Acceptance: real observations only, validated dates and pair coverage. Verify: mocked range and error tests. Commit: `feat: add historical rates API`.
 
