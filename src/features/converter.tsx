@@ -7,6 +7,7 @@ import { DataState } from "@/components/data-state";
 import { loadCurrencies, loadRates } from "@/lib/api-client";
 import { convert, formatAmount, formatRate } from "@/lib/rates";
 import { estimateBuySell } from "@/lib/buy-sell";
+import { ArrowRightLeft } from "lucide-react";
 
 export function Converter() {
   const params = useSearchParams();
@@ -64,7 +65,7 @@ export function Converter() {
           retry={() => currencies.refetch()}
         />
       )}
-      <div className="grid gap-5 sm:grid-cols-2">
+      <div className="grid items-end gap-4 sm:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]">
         <CurrencySelect
           id="from"
           label="From"
@@ -72,6 +73,19 @@ export function Converter() {
           onChange={(value) => update(value, to, amount)}
           currencies={options}
         />
+        <button
+          type="button"
+          onClick={() => update(to, from, amount)}
+          aria-label={`Reverse currencies: ${to} to ${from}`}
+          title="Reverse currencies"
+          className="group mx-auto flex size-12 items-center justify-center rounded-full border border-teal-200 bg-teal-50 text-teal-800 shadow-sm transition-all duration-300 hover:rotate-180 hover:border-teal-500 hover:bg-teal-100 hover:shadow-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-600 active:scale-95 sm:mb-1 dark:border-teal-900 dark:bg-teal-950 dark:text-teal-200"
+        >
+          <ArrowRightLeft
+            size={21}
+            className="rotate-90 sm:rotate-0"
+            aria-hidden
+          />
+        </button>
         <CurrencySelect
           id="to"
           label="To"
@@ -80,13 +94,12 @@ export function Converter() {
           currencies={options}
         />
       </div>
-      <button
-        type="button"
-        onClick={() => update(to, from, amount)}
-        className="rounded-full border border-slate-200 px-4 py-2 text-sm font-medium hover:bg-slate-50 dark:border-slate-700 dark:hover:bg-slate-800"
+      <p
+        className="text-center text-xs font-medium text-slate-500 dark:text-slate-400"
+        aria-live="polite"
       >
-        Swap currencies
-      </button>
+        {from} → {to} · Use the arrow to reverse
+      </p>
       <div className="space-y-2">
         <label
           htmlFor="amount"
@@ -149,7 +162,7 @@ export function Converter() {
           </button>
         </div>
       )}
-      {from === "USD" &&
+      {/* {from === "USD" &&
         to === "KHR" &&
         rate !== undefined &&
         !rates.isError && (
@@ -231,7 +244,7 @@ export function Converter() {
               available; actual counter rates and fees may differ.
             </p>
           </section>
-        )}
+        )} */}
       <a
         href="https://www.exchangerate-api.com"
         className="inline-block text-xs text-slate-500 underline dark:text-slate-400"
