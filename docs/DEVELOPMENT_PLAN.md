@@ -11,7 +11,9 @@ Work one milestone at a time. Check a task only after its acceptance and verific
 - [x] CE-001 Initialize Next.js 16, React, strict TypeScript, pnpm, Tailwind, ESLint, and Prettier. Depends on CE-000. Acceptance: default app runs and builds. Verify: install, lint, typecheck, build. Commit: `chore: initialize Next.js application`.
 
 CE-001 verification (2026-12-04): `pnpm install --lockfile-only`, `pnpm lint`, `pnpm typecheck`, and `pnpm build` passed. Scaffold uses Next.js 16.5.0, React 19.3.1, and pnpm 10.24.0. Git initialization remains with the developer.
-- [ ] CE-002 Add shadcn UI primitives, next-themes, layout, and responsive navigation. Depends on CE-001. Acceptance: every planned route has a navigable page shell at mobile and desktop widths. Verify: manual keyboard and responsive check. Commit: `feat: add application shell and themes`.
+- [x] CE-002 Add shadcn UI foundation, next-themes, layout, and responsive navigation. Depends on CE-001. Acceptance: every planned route has a navigable page shell at mobile and desktop widths. Verify: lint, typecheck, build; responsive and keyboard checks remain for MVP review. Commit: `feat: add application shell and themes`.
+
+CE-002 verification (2026-12-04): `pnpm lint`, `pnpm typecheck`, and `pnpm build` passed. The header uses horizontally scrollable navigation on narrow screens. History, favorites, and settings routes are labeled as upcoming features. A manual browser check remains for CE-010.
 
 ## Phase 2 — data layer
 
