@@ -83,20 +83,25 @@ export default function AboutPage() {
               USD/KHR buy and sell estimates
             </h2>
             <p className="mt-3 max-w-3xl leading-7 text-slate-300">
-              In the converter, “sell” means you give USD and receive KHR. “Buy”
-              means you give KHR and receive USD. For one dollar, the app shows
-              both directions using a spread percentage you enter. The rate
-              source supplies a reference rate, not actual buy and sell quotes.
+              Cambodian exchange counters label buy and sell from the
+              counter&apos;s perspective. When it buys USD (ទិញ USD), you sell
+              USD and receive KHR. When it sells USD (លក់ USD), you pay KHR and
+              receive USD. The two rates differ. The app estimates them from a
+              spread you enter; its data source supplies only a reference rate.
             </p>
             <div className="mt-6 grid gap-3 sm:grid-cols-2">
               <div className="rounded-2xl bg-white/10 p-5">
-                <p className="text-sm text-teal-200">Sell 1 USD</p>
+                <p className="text-sm text-teal-200">
+                  Counter buys USD · ទិញ USD
+                </p>
                 <p className="mt-2 text-lg font-semibold">
                   1 USD → KHR received
                 </p>
               </div>
               <div className="rounded-2xl bg-white/10 p-5">
-                <p className="text-sm text-teal-200">Buy 1 USD</p>
+                <p className="text-sm text-teal-200">
+                  Counter sells USD · លក់ USD
+                </p>
                 <p className="mt-2 text-lg font-semibold">KHR paid → 1 USD</p>
               </div>
             </div>

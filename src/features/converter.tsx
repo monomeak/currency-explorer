@@ -162,8 +162,8 @@ export function Converter() {
                 USD buy and sell estimate
               </h2>
               <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">
-                From your perspective: sell USD to receive KHR, or buy USD with
-                KHR. Enter a spread to model an exchange counter&apos;s quote.
+                Buy and sell are labeled from the exchange counter&apos;s
+                perspective. Enter a spread to estimate its two different rates.
               </p>
             </div>
             <div className="max-w-xs space-y-2">
@@ -190,7 +190,12 @@ export function Converter() {
             {estimate && (
               <div className="grid gap-3 sm:grid-cols-2">
                 <div className="rounded-xl bg-slate-50 p-4 dark:bg-slate-800">
-                  <p className="text-sm font-semibold">Sell USD</p>
+                  <p className="text-sm font-semibold">
+                    Counter buys USD · ទិញ USD
+                  </p>
+                  <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+                    You sell USD and receive KHR
+                  </p>
                   <p className="mt-2 text-lg font-semibold tabular-nums">
                     1 USD → {formatRate(estimate.sellRate)} KHR
                   </p>
@@ -202,7 +207,12 @@ export function Converter() {
                   </p>
                 </div>
                 <div className="rounded-xl bg-slate-50 p-4 dark:bg-slate-800">
-                  <p className="text-sm font-semibold">Buy USD</p>
+                  <p className="text-sm font-semibold">
+                    Counter sells USD · លក់ USD
+                  </p>
+                  <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+                    You pay KHR and receive USD
+                  </p>
                   <p className="mt-2 text-lg font-semibold tabular-nums">
                     {formatRate(estimate.buyRate)} KHR → 1 USD
                   </p>
