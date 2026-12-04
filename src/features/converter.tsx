@@ -129,6 +129,12 @@ export function Converter() {
           <p className="mt-3 text-sm text-slate-600 dark:text-slate-300">
             1 {from} = {formatRate(rate)} {to}
           </p>
+          {from === "USD" && to === "KHR" && (
+            <p className="mt-2 text-sm font-medium text-teal-900 dark:text-teal-200">
+              To get 1 USD at this reference rate, pay {formatRate(rate)} KHR.
+              An exchange counter may charge more.
+            </p>
+          )}
           <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
             {rates.data.source} · Updated{" "}
             {new Date(rates.data.updatedAt).toLocaleString()}
