@@ -9,7 +9,7 @@ Server Components call server-only services for initial data. Interactive Client
 - `src/server/providers`: provider-specific fetch, timeout, schema, and error mapping.
 - `src/server/services`: normalized rates, currency support, and history operations.
 - `src/app/api`: public internal contracts and status codes.
-- `src/features`: converter, rates, history, favorites, settings, and overview UI.
+- `src/features`: converter, rates, history, and overview UI.
 - `src/lib`: pure math, formatting, API client, and browser storage helpers.
 
 Use Server Components by default. Client Components own forms, charts, tables, and local storage. Query owns remote client state; URL parameters own shareable selections. Avoid a global store until shared state becomes genuinely complex.

@@ -6,6 +6,7 @@ import {
   Globe2,
   Repeat2,
 } from "lucide-react";
+import { OverviewRates } from "@/features/overview-rates";
 
 const features = [
   {
@@ -142,9 +143,9 @@ export default function Home() {
           ))}
         </div>
       </section>
+      <OverviewRates />
       <p className="border-t border-slate-200 pt-6 text-sm text-slate-500 dark:border-slate-800 dark:text-slate-400">
-        Live rates will appear when the data layer is connected. Exchange rates
-        are for reference and may differ from actual quotes.
+        Exchange rates are for reference and may differ from actual quotes.
       </p>
     </div>
   );

@@ -4,7 +4,7 @@ Currency Explorer is a responsive Next.js 16 practice application for reference 
 
 ## MVP
 
-Build an overview, converter, and searchable rate table with a selectable base, source and update time, responsive navigation, themes, and loading and error states. Prioritize USD, KHR, THB, VND, CNY, JPY, EUR, SGD, KRW, and GBP. Historical charts, favorites, and settings follow after the MVP.
+Build an overview, converter, and searchable rate table with a selectable base, source and update time, responsive navigation, themes, and loading and error states. Prioritize USD, KHR, THB, VND, CNY, JPY, EUR, SGD, KRW, and GBP. Historical charts follow after the MVP. Favorites and settings are out of scope per the developer's latest direction.
 
 ## User outcomes
 

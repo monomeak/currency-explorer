@@ -1,36 +1,33 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Currency Explorer
 
-## Getting Started
+A small Next.js application for exploring reference exchange rates. It has an overview of popular USD pairs, a converter, a searchable and sortable rates table, and historical trends. Favorites and settings are intentionally omitted.
 
-First, run the development server:
+## Run locally
+
+Requirements: Node.js 20.9+ and pnpm 10.
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
+pnpm install
 pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open `http://localhost:3000`. No API key or database is needed.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Checks
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```bash
+pnpm lint
+pnpm typecheck
+pnpm test
+pnpm build
+```
 
-## Learn More
+## Data
 
-To learn more about Next.js, take a look at the following resources:
+The Next.js server fetches current rates from [ExchangeRate-API](https://www.exchangerate-api.com/docs/free) and history from [Frankfurter](https://frankfurter.dev/). The app shows each source and the latest-rate timestamp. The free latest-rate feed updates daily and may be rate limited. Historical dates are actual provider observations; weekends or unavailable pairs are not filled with invented rates. Rates are for reference and may differ from bank or money exchange quotes.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+Internal endpoints are `/api/rates?base=USD`, `/api/currencies`, and `/api/rates/history?from=USD&to=EUR&startDate=2026-01-01&endDate=2026-01-31`. See [docs/API.md](docs/API.md) for the response contracts.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Implementation notes
 
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Route handlers and Server Components can call server-only provider adapters. Interactive pages use TanStack Query for remote state. Amount conversion happens locally after fetching rates. The interface uses Tailwind, the configured shadcn theme, Inter body text, Geist headings, and next-themes. The historical chart uses Recharts and is accompanied by a data table.
