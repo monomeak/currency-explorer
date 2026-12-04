@@ -15,6 +15,8 @@ Build an overview, converter, and searchable rate table with a selectable base, 
 
 Rates are informational and may differ from bank or money exchange quotes. Never fabricate rates or missing historical observations.
 
+The USD/KHR converter includes an optional illustrative buy/sell estimate using a spread entered by the user. No provider buy/sell quote is claimed and no trading is performed.
+
 ## Constraints
 
 Use Next.js App Router, TypeScript, pnpm, Tailwind, and server-side provider access. Use browser storage only for preferences. Keep provider contracts behind internal route handlers. No credentials are needed for the selected public endpoints.

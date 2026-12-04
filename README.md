@@ -2,6 +2,8 @@
 
 A small Next.js application for exploring reference exchange rates. It has an overview of popular USD pairs, a converter, a searchable and sortable rates table, and historical trends. Favorites and settings are intentionally omitted.
 
+For USD/KHR, the converter also has an illustrative buy/sell calculator. Enter a spread percentage to see customer sell and buy estimates around the reference rate. It does not show dealer quotes or execute trades.
+
 ## Run locally
 
 Requirements: Node.js 20.9+ and pnpm 10.

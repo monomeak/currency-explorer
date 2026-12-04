@@ -6,6 +6,7 @@ import { CurrencySelect } from "@/components/currency-select";
 import { DataState } from "@/components/data-state";
 import { loadCurrencies, loadRates } from "@/lib/api-client";
 import { convert, formatAmount, formatRate } from "@/lib/rates";
+import { estimateBuySell } from "@/lib/buy-sell";
 
 export function Converter() {
   const params = useSearchParams();
@@ -13,6 +14,7 @@ export function Converter() {
   const [from, setFrom] = useState(params.get("from") ?? "USD");
   const [to, setTo] = useState(params.get("to") ?? "KHR");
   const [amount, setAmount] = useState(params.get("amount") ?? "100");
+  const [spread, setSpread] = useState("");
   const currencies = useQuery({
     queryKey: ["currencies"],
     queryFn: ({ signal }) => loadCurrencies(signal),
@@ -26,6 +28,11 @@ export function Converter() {
     amount.trim() !== "" && Number.isFinite(numeric) && numeric >= 0;
   const rate = rates.data?.rates[to];
   const result = valid && rate ? convert(numeric, 1, rate) : null;
+  const spreadValue = spread.trim() === "" ? null : Number(spread);
+  const estimate =
+    from === "USD" && to === "KHR" && rate && spreadValue !== null
+      ? estimateBuySell(rate, spreadValue)
+      : null;
   function update(nextFrom: string, nextTo: string, nextAmount: string) {
     setFrom(nextFrom);
     setTo(nextTo);
@@ -136,6 +143,79 @@ export function Converter() {
           </button>
         </div>
       )}
+      {from === "USD" &&
+        to === "KHR" &&
+        rate !== undefined &&
+        !rates.isError && (
+          <section
+            aria-labelledby="buy-sell-title"
+            className="space-y-4 rounded-2xl border border-slate-200 p-5 dark:border-slate-700"
+          >
+            <div>
+              <h2 id="buy-sell-title" className="text-lg font-semibold">
+                USD buy and sell estimate
+              </h2>
+              <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">
+                From your perspective: sell USD to receive KHR, or buy USD with
+                KHR. Enter a spread to model an exchange counter&apos;s quote.
+              </p>
+            </div>
+            <div className="max-w-xs space-y-2">
+              <label htmlFor="spread" className="text-sm font-medium">
+                Spread from reference rate (%)
+              </label>
+              <input
+                id="spread"
+                type="number"
+                min="0"
+                max="25"
+                step="0.01"
+                value={spread}
+                onChange={(event) => setSpread(event.target.value)}
+                placeholder="Enter a quoted spread"
+                className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 outline-none focus:border-teal-600 dark:border-slate-700 dark:bg-slate-900"
+              />
+            </div>
+            {spread !== "" && estimate === null && (
+              <p role="alert" className="text-sm text-red-600">
+                Enter a spread between 0% and 25%.
+              </p>
+            )}
+            {estimate && (
+              <div className="grid gap-3 sm:grid-cols-2">
+                <div className="rounded-xl bg-slate-50 p-4 dark:bg-slate-800">
+                  <p className="text-sm font-semibold">Sell USD</p>
+                  <p className="mt-2 text-lg font-semibold tabular-nums">
+                    {formatRate(estimate.sellRate)} KHR per USD
+                  </p>
+                  <p className="mt-1 text-sm">
+                    Receive{" "}
+                    {valid
+                      ? formatAmount(numeric * estimate.sellRate, "KHR")
+                      : "—"}
+                  </p>
+                </div>
+                <div className="rounded-xl bg-slate-50 p-4 dark:bg-slate-800">
+                  <p className="text-sm font-semibold">Buy USD</p>
+                  <p className="mt-2 text-lg font-semibold tabular-nums">
+                    {formatRate(estimate.buyRate)} KHR per USD
+                  </p>
+                  <p className="mt-1 text-sm">
+                    Pay{" "}
+                    {valid
+                      ? formatAmount(numeric * estimate.buyRate, "KHR")
+                      : "—"}
+                  </p>
+                </div>
+              </div>
+            )}
+            <p className="text-xs text-slate-500 dark:text-slate-400">
+              Illustrative calculation using your entered spread and the{" "}
+              {rates.data?.source} reference rate. No provider buy/sell quote is
+              available; actual counter rates and fees may differ.
+            </p>
+          </section>
+        )}
       <a
         href="https://www.exchangerate-api.com"
         className="inline-block text-xs text-slate-500 underline dark:text-slate-400"
