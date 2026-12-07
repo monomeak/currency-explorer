@@ -49,6 +49,13 @@ CE-003 verification (2026-12-04): 7 mocked adapter tests, lint, typecheck, and p
 
 The developer requested a smaller complete app without Favorites or Settings. The overview, converter, rate table, and historical chart now work with live data. Searchable currency inputs, custom history dates, dark mode, source labels, and a new exchange logo are implemented. Remaining quality work includes browser journeys, URL synchronization for all filters, and final responsive/accessibility review. No deployment has been requested.
 
+## Improvement pass (2026-12-07)
+
+- Fixes: copy formats the result and confirms; small results keep significant digits and each currency's minor unit; URL codes are normalized and unknown codes fall back; amounts accept thousands separators with a decimal keypad; removed the unused buy/sell calculator; `errorResponse` moved from a route file to `src/server/http.ts`.
+- Cross rates: one USD table drives the converter, rates table, and overview; the rates page shows the next provider update instead of a Refresh button.
+- URL state for rates (`base`, `q`) and history (`from`, `to`, `period`, `start`, `end`); `aria-sort` on table headers; dark-mode chart with formatted tooltip; custom history range defaults to the last 30 days.
+- Verify: 27 Vitest tests (including converter component tests), lint, typecheck, and production build passed. Playwright journeys remain open.
+
 ## Open decisions for review
 
 1. Approve the one-year maximum custom history range, which keeps initial responses bounded.

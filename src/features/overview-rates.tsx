@@ -1,17 +1,13 @@
 "use client";
 import Link from "next/link";
-import { useQuery } from "@tanstack/react-query";
-import { loadRates } from "@/lib/api-client";
+import { useUsdRates } from "@/lib/queries";
 import { formatRate } from "@/lib/rates";
 import { DataState } from "@/components/data-state";
 import { ArrowUpRight } from "lucide-react";
 
 const popular = ["KHR", "THB", "VND", "CNY", "JPY", "EUR", "SGD", "KRW", "GBP"];
 export function OverviewRates() {
-  const rates = useQuery({
-    queryKey: ["rates", { base: "USD" }],
-    queryFn: ({ signal }) => loadRates("USD", signal),
-  });
+  const rates = useUsdRates();
   return (
     <section aria-labelledby="popular-rates" className="space-y-5">
       <div className="flex flex-wrap items-end justify-between gap-3">

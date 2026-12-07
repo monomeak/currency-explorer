@@ -2,8 +2,6 @@
 
 A small Next.js application for exploring reference exchange rates. It has an overview of popular USD pairs, a converter, a searchable and sortable rates table, and historical trends. Favorites and settings are intentionally omitted.
 
-For USD/KHR, the converter also has an illustrative buy/sell calculator. Enter a spread percentage to see customer sell and buy estimates around the reference rate. It does not show dealer quotes or execute trades.
-
 ## Run locally
 
 Requirements: Node.js 20.9+ and pnpm 10.
@@ -32,4 +30,4 @@ Internal endpoints are `/api/rates?base=USD`, `/api/currencies`, and `/api/rates
 
 ## Implementation notes
 
-Route handlers and Server Components can call server-only provider adapters. Interactive pages use TanStack Query for remote state. Amount conversion happens locally after fetching rates. The interface uses Tailwind, the configured shadcn theme, Inter body text, Geist headings, and next-themes. The historical chart uses Recharts and is accompanied by a data table.
+Route handlers and Server Components can call server-only provider adapters. Interactive pages use TanStack Query for remote state. The client fetches one USD-based rate table and derives every pair and base locally as cross rates (`usd[to] / usd[from]`), so switching or reversing currencies needs no further request; the cached table stays fresh until the provider's announced next update. Converter, rates, and history selections are mirrored into the URL with debounced `history.replaceState`, so views can be shared and bookmarked. The interface uses Tailwind, the configured shadcn theme, Inter body text, Geist headings, and next-themes. The historical chart uses Recharts and is accompanied by a data table.

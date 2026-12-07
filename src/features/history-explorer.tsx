@@ -1,5 +1,6 @@
 "use client";
 import { useQuery } from "@tanstack/react-query";
+import { useSearchParams } from "next/navigation";
 import {
   Line,
   LineChart,
@@ -11,47 +12,64 @@ import {
 import { useState } from "react";
 import { CurrencySelect } from "@/components/currency-select";
 import { DataState } from "@/components/data-state";
-import { loadCurrencies, loadHistory } from "@/lib/api-client";
-import { formatRate } from "@/lib/rates";
+import { loadHistory } from "@/lib/api-client";
+import { fallbackCurrencies, useCurrencies } from "@/lib/queries";
+import { formatRate, normalizeCode } from "@/lib/rates";
+import { useSyncSearchParams } from "@/lib/url-state";
+
+const PERIODS = [7, 30, 90, 180, 365];
+const DAY = 86_400_000;
+const isoDate = (time: number) => new Date(time).toISOString().slice(0, 10);
+const isDate = (value: string | null): value is string =>
+  value !== null &&
+  /^\d{4}-\d{2}-\d{2}$/.test(value) &&
+  !Number.isNaN(Date.parse(value));
 
 export function HistoryExplorer() {
-  const [from, setFrom] = useState("USD");
-  const [to, setTo] = useState("EUR");
-  const [days, setDays] = useState(30);
-  const [today] = useState(() => new Date().toISOString().slice(0, 10));
-  const [customStart, setCustomStart] = useState(today);
-  const [customEnd, setCustomEnd] = useState(today);
+  const params = useSearchParams();
+  const [today] = useState(() => isoDate(Date.now()));
+  const [fromState, setFrom] = useState(
+    () => normalizeCode(params.get("from")) ?? "USD",
+  );
+  const [toState, setTo] = useState(
+    () => normalizeCode(params.get("to")) ?? "EUR",
+  );
+  const [days, setDays] = useState(() => {
+    const period = params.get("period");
+    if (period === "custom") return 0;
+    return PERIODS.includes(Number(period)) ? Number(period) : 30;
+  });
+  // A custom range starts as the last 30 days so it always has observations.
+  const [customStart, setCustomStart] = useState(() => {
+    const start = params.get("start");
+    return isDate(start) ? start : isoDate(Date.parse(today) - 30 * DAY);
+  });
+  const [customEnd, setCustomEnd] = useState(() => {
+    const end = params.get("end");
+    return isDate(end) ? end : today;
+  });
   const endDate = days === 0 ? customEnd : today;
   const startDate =
-    days === 0
-      ? customStart
-      : new Date(Date.parse(today) - days * 86400000)
-          .toISOString()
-          .slice(0, 10);
+    days === 0 ? customStart : isoDate(Date.parse(today) - days * DAY);
   const validRange =
     startDate <= endDate &&
     endDate <= today &&
     Date.parse(endDate) - Date.parse(startDate) <= 366 * 86400000;
-  const currencies = useQuery({
-    queryKey: ["currencies"],
-    queryFn: ({ signal }) => loadCurrencies(signal),
+  const currencies = useCurrencies();
+  const options =
+    currencies.data?.data.filter((currency) => currency.historySupported) ??
+    fallbackCurrencies.filter((currency) => currency.historySupported);
+  const supported = (code: string) =>
+    !currencies.data || options.some((item) => item.code === code);
+  const from = supported(fromState) ? fromState : "USD";
+  const to = supported(toState) ? toState : "EUR";
+  useSyncSearchParams({
+    from,
+    to,
+    period: days === 0 ? "custom" : String(days),
+    start: days === 0 ? customStart : "",
+    end: days === 0 ? customEnd : "",
   });
-  const options = currencies.data?.data.filter(
-    (currency) => currency.historySupported,
-  ) ?? [
-    {
-      code: "USD",
-      name: "US Dollar",
-      latestSupported: true,
-      historySupported: true,
-    },
-    {
-      code: "EUR",
-      name: "Euro",
-      latestSupported: true,
-      historySupported: true,
-    },
-  ];
   const history = useQuery({
     queryKey: ["rates", "history", { from, to, startDate, endDate }],
     queryFn: ({ signal }) => loadHistory(from, to, startDate, endDate, signal),
@@ -92,7 +110,7 @@ export function HistoryExplorer() {
             onChange={(event) => setDays(Number(event.target.value))}
             className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 dark:border-slate-700 dark:bg-slate-900"
           >
-            {[7, 30, 90, 180, 365].map((value) => (
+            {PERIODS.map((value) => (
               <option key={value} value={value}>
                 {value} days
               </option>
@@ -176,7 +194,7 @@ export function HistoryExplorer() {
           </div>
           <div className="rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
             <div
-              className="h-72"
+              className="h-72 text-slate-500 dark:text-slate-400 dark:[&_.recharts-line-curve]:stroke-teal-300"
               role="img"
               aria-label={`Historical ${from} to ${to} rate chart`}
             >
@@ -184,15 +202,30 @@ export function HistoryExplorer() {
                 <LineChart data={history.data.rates}>
                   <XAxis
                     dataKey="date"
-                    tick={{ fontSize: 11 }}
+                    tick={{ fontSize: 11, fill: "currentColor" }}
+                    stroke="currentColor"
                     minTickGap={30}
                   />
                   <YAxis
                     domain={["auto", "auto"]}
-                    tick={{ fontSize: 11 }}
-                    width={60}
+                    tick={{ fontSize: 11, fill: "currentColor" }}
+                    stroke="currentColor"
+                    tickFormatter={(value: number) => formatRate(value)}
+                    width={72}
                   />
-                  <Tooltip />
+                  <Tooltip
+                    formatter={(value) => [
+                      typeof value === "number" ? formatRate(value) : value,
+                      `1 ${from} in ${to}`,
+                    ]}
+                    contentStyle={{
+                      background: "var(--popover)",
+                      color: "var(--popover-foreground)",
+                      border: "1px solid var(--border)",
+                      borderRadius: "0.75rem",
+                    }}
+                    labelStyle={{ color: "var(--popover-foreground)" }}
+                  />
                   <Line
                     type="monotone"
                     dataKey="rate"

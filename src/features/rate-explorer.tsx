@@ -1,5 +1,5 @@
 "use client";
-import { useQuery } from "@tanstack/react-query";
+import { useSearchParams } from "next/navigation";
 import { useMemo, useState } from "react";
 import {
   createColumnHelper,
@@ -11,8 +11,9 @@ import {
 } from "@tanstack/react-table";
 import { CurrencySelect } from "@/components/currency-select";
 import { DataState } from "@/components/data-state";
-import { loadCurrencies, loadRates } from "@/lib/api-client";
-import { formatRate } from "@/lib/rates";
+import { fallbackCurrencies, useCurrencies, useUsdRates } from "@/lib/queries";
+import { formatRate, normalizeCode, rebaseRates } from "@/lib/rates";
+import { useSyncSearchParams } from "@/lib/url-state";
 
 type Row = { code: string; name: string; rate: number; inverse: number };
 const helper = createColumnHelper<Row>();
@@ -32,29 +33,34 @@ const columns = [
   }),
 ];
 export function RateExplorer() {
-  const [base, setBase] = useState("USD");
-  const [search, setSearch] = useState("");
-  const currencies = useQuery({
-    queryKey: ["currencies"],
-    queryFn: ({ signal }) => loadCurrencies(signal),
-  });
-  const rates = useQuery({
-    queryKey: ["rates", { base }],
-    queryFn: ({ signal }) => loadRates(base, signal),
-  });
+  const params = useSearchParams();
+  const [baseState, setBase] = useState(
+    () => normalizeCode(params.get("base")) ?? "USD",
+  );
+  const [search, setSearch] = useState(() => params.get("q") ?? "");
+  const currencies = useCurrencies();
+  const rates = useUsdRates();
+  const base =
+    currencies.data &&
+    !currencies.data.data.some((item) => item.code === baseState)
+      ? "USD"
+      : baseState;
+  useSyncSearchParams({ base, q: search });
   const names = useMemo(
     () => new Map(currencies.data?.data.map((item) => [item.code, item.name])),
     [currencies.data],
   );
   const data = useMemo(
     () =>
-      Object.entries(rates.data?.rates ?? {}).map(([code, rate]) => ({
-        code,
-        name: names.get(code) ?? code,
-        rate,
-        inverse: 1 / rate,
-      })),
-    [rates.data, names],
+      Object.entries((rates.data && rebaseRates(rates.data.rates, base)) ?? {})
+        .filter(([code]) => code !== base)
+        .map(([code, rate]) => ({
+          code,
+          name: names.get(code) ?? code,
+          rate,
+          inverse: 1 / rate,
+        })),
+    [rates.data, names, base],
   );
   const table = useReactTable({
     data,
@@ -65,17 +71,10 @@ export function RateExplorer() {
     getFilteredRowModel: getFilteredRowModel(),
     getSortedRowModel: getSortedRowModel(),
   });
-  const options = currencies.data?.data ?? [
-    {
-      code: "USD",
-      name: "US Dollar",
-      latestSupported: true,
-      historySupported: true,
-    },
-  ];
+  const options = currencies.data?.data ?? fallbackCurrencies;
   return (
     <div className="space-y-5">
-      <div className="grid gap-4 rounded-2xl border border-slate-200 bg-white p-5 sm:grid-cols-[1fr_1fr_auto] sm:items-end dark:border-slate-800 dark:bg-slate-900">
+      <div className="grid gap-4 rounded-2xl border border-slate-200 bg-white p-5 sm:grid-cols-2 sm:items-end dark:border-slate-800 dark:bg-slate-900">
         <CurrencySelect
           id="base"
           label="Base currency"
@@ -95,13 +94,6 @@ export function RateExplorer() {
             className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm outline-none focus:border-teal-600 dark:border-slate-700 dark:bg-slate-900"
           />
         </div>
-        <button
-          type="button"
-          onClick={() => rates.refetch()}
-          className="rounded-xl bg-teal-700 px-5 py-3 text-sm font-semibold text-white hover:bg-teal-800"
-        >
-          Refresh
-        </button>
       </div>
       {rates.isPending ? (
         <DataState message="Loading exchange rates…" />
@@ -118,7 +110,18 @@ export function RateExplorer() {
                 {table.getHeaderGroups().map((group) => (
                   <tr key={group.id}>
                     {group.headers.map((header) => (
-                      <th key={header.id} scope="col" className="px-5 py-4">
+                      <th
+                        key={header.id}
+                        scope="col"
+                        className="px-5 py-4"
+                        aria-sort={
+                          header.column.getIsSorted() === "asc"
+                            ? "ascending"
+                            : header.column.getIsSorted() === "desc"
+                              ? "descending"
+                              : "none"
+                        }
+                      >
                         <button
                           type="button"
                           onClick={header.column.getToggleSortingHandler()}
