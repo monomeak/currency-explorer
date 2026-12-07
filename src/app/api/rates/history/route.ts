@@ -4,7 +4,7 @@ import {
   getHistoricalCurrencies,
   getHistory,
 } from "@/server/providers/frankfurter-api";
-import { errorResponse } from "../route";
+import { errorResponse } from "@/server/http";
 
 const query = z.object({
   from: z.string().regex(/^[A-Z]{3}$/),

@@ -15,7 +15,7 @@ Build an overview, converter, and searchable rate table with a selectable base, 
 
 Rates are informational and may differ from bank or money exchange quotes. Never fabricate rates or missing historical observations.
 
-The USD/KHR converter includes an optional illustrative buy/sell estimate using a spread entered by the user. No provider buy/sell quote is claimed and no trading is performed.
+The USD/KHR converter shows the reference rate and a note that exchange counters may charge more. No provider buy/sell quote is claimed and no trading is performed.
 
 ## Constraints
 
